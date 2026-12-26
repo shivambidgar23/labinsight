@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LabInsight — Laboratory Report Analysis & Recommendation System</title>
+  <meta name="description" content="LabInsight helps patients track blood, urine and lab reports over time with unresolved abnormality detection, personal baseline trends, intervention comparisons and reference-backed guidance." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <button class="brand" data-view="overview" id="brand-home" aria-label="LabInsight Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L5.2 18A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-3L14 9.5V3"></path>
+            <path d="M7.5 15h9"></path>
+          </svg>
+        </span>
+        <span>
+          LabInsight
+          <span class="brand-sub">Longitudinal Lab Analysis</span>
+        </span>
+      </button>
+
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-view="overview" id="nav-overview">Overview</button>
+        <button class="nav-btn" data-view="compare" id="nav-compare">Compare</button>
+        <button class="nav-btn" data-view="trends" id="nav-trends">Trends</button>
+        <button class="nav-btn" data-view="unresolved" id="nav-unresolved">Unresolved <span id="nav-unresolved-count" class="badge badge-danger" style="margin-left:4px;padding:1px 6px;">0</span></button>
+        <button class="nav-btn" data-view="interventions" id="nav-interventions">Interventions</button>
+        <button class="nav-btn" data-view="upload" id="nav-upload">Add Report</button>
+        <button class="nav-btn" data-view="recommendations" id="nav-recommendations">Guidance &amp; Summary</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="theme-toggle" title="Toggle light/dark mode" aria-label="Toggle light/dark mode">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+        </button>
+        <button class="btn btn-primary btn-sm" data-view="upload" id="cta-header-add">+ Add Report</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- OVERVIEW -->
+    <section id="view-overview" class="view-section active" aria-labelledby="hero-heading">
+      <div class="hero">
+        <div>
+          <div class="hero-eyebrow">Clinical Clarity Before Every Appointment</div>
+          <h1 id="hero-heading">Understand how your lab reports change over time.</h1>
+          <p>
+            LabInsight unifies blood, urine and diagnostic PDFs into one local, source-linked timeline.
+            Compare previous and current values side by side, catch unfollowed abnormal results, spot subtle trends inside reference ranges, and prepare clear questions for your doctor.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-view="compare" id="hero-explore-btn">Explore Interactive Demo</button>
+            <button class="btn btn-secondary" data-view="upload" id="hero-upload-btn">Enter a New Report</button>
+            <button class="btn btn-ghost" data-view="recommendations" id="hero-summary-btn">View Doctor Summary →</button>
+          </div>
+        </div>
+
+        <aside class="hero-snapshot" aria-label="Sample Pre-Visit Snapshot">
+          <div class="snapshot-header">
+            <div>
+              <div class="snapshot-title">Pre-Appointment Snapshot</div>
+              <div class="snapshot-meta">Demo Profile: Priya Nair · 4 linked reports (Jan–Oct 2026)</div>
+            </div>
+            <span class="badge badge-neutral">Local Demo</span>
+          </div>
+          <div class="snapshot-list" id="overview-snapshot-list"></div>
+        </aside>
+      </div>
+
+      <div class="kpi-strip" id="overview-kpis"></div>
+
+      <div class="section-head mt-8">
+        <div>
+          <h2>Three Core Innovations</h2>
+          <p>Designed around real questions patients face when switching labs, comparing dates and preparing for consultations.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <article class="innovation-card">
+          <span class="innovation-num">INNOVATION 01</span>
+          <h3>Unresolved Abnormality Detection</h3>
+          <p>
+            Earlier out-of-range findings never quietly disappear just because a newer panel omitted that test.
+            LabInsight tracks whether each abnormality was retested and returned to range, stayed abnormal, or still lacks follow-up.
+          </p>
+          <div class="innovation-example">
+            <strong>Live example:</strong> Ferritin was <strong>11.4 ng/mL</strong> (Low) in Jan 2026. Later reports omitted ferritin — so it stays flagged as <em>“No later ferritin result found.”</em>
+          </div>
+          <button class="btn btn-secondary btn-sm mt-2" data-view="unresolved" id="open-unresolved-btn">Open Unresolved Tracker</button>
+        </article>
+
+        <article class="innovation-card">
+          <span class="innovation-num">INNOVATION 02</span>
+          <h3>Personal Baseline &amp; Trend Detection</h3>
+          <p>
+            Single “Normal” lab flags can miss gradual shifts. By evaluating longitudinal sequences against your usual baseline,
+            LabInsight surfaces consistent increases or decreases even when values remain inside standard ranges.
+          </p>
+          <div class="innovation-example">
+            <strong>Live example:</strong> Vitamin B12 fell across 4 consecutive tests (<strong>238 → 226 → 213 → 204 pg/mL</strong>) while staying inside 200–900 pg/mL.
+          </div>
+          <button class="btn btn-secondary btn-sm mt-2" data-view="trends" id="open-trends-btn">Inspect Trend Graphs</button>
+        </article>
+
+        <article class="innovation-card">
+          <span class="innovation-num">INNOVATION 03</span>
+          <h3>Intervention &amp; Outcome Analysis</h3>
+          <p>
+            Optionally record dietary adjustments, supplements or treatments mentioned between reports.
+            View before-and-after deltas visually without daily tracking or assuming one intervention caused the change.
+          </p>
+          <div class="innovation-example">
+            <strong>Live example:</strong> Compare pre/post biomarkers alongside physician-guided Vitamin D3, iron-rich meals and walking logged between Jan and Oct 2026.
+          </div>
+          <button class="btn btn-secondary btn-sm mt-2" data-view="interventions" id="open-interventions-btn">Compare Interventions</button>
+        </article>
+      </div>
+
+      <div class="section-head mt-8">
+        <div>
+          <h2>Desktop Architecture &amp; Technology Stack</h2>
+          <p>The planned LabInsight desktop application runs entirely locally with deterministic parsing, unit safeguards and reference-backed guidance.</p>
+        </div>
+      </div>
+
+      <div class="grid-3" id="tech-stack-grid"></div>
+
+      <div class="callout mt-6">
+        <strong>Medical Safety Boundary:</strong> LabInsight is an educational tracking and appointment-preparation tool. It preserves qualitative urine terms (such as <em>“Negative”</em> or <em>“Trace”</em>) verbatim, blocks incompatible unit comparisons, cites reliable medical references, and <strong>never independently diagnoses diseases or prescribes medications or supplement dosages.</strong>
+      </div>
+    </section>
+
+    <!-- COMPARE REPORTS -->
+    <section id="view-compare" class="view-section" aria-labelledby="compare-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="compare-heading">Side-by-Side Report Comparison</h2>
+          <p>Compare any two uploaded reports directly. Every biomarker is normalized across aliases, checked for unit compatibility and linked to its original PDF.</p>
+        </div>
+        <div class="controls-bar" style="margin-bottom:0;">
+          <div class="field">
+            <label for="compare-prev">Previous Report</label>
+            <select id="compare-prev"></select>
+          </div>
+          <div class="field">
+            <label for="compare-curr">Current Report</label>
+            <select id="compare-curr"></select>
+          </div>
+          <div class="field">
+            <label for="compare-filter">Filter</label>
+            <select id="compare-filter">
+              <option value="all">All Biomarkers</option>
+              <option value="blood">Blood Only</option>
+              <option value="urine">Urine Only</option>
+              <option value="attention">Needs Attention / Unresolved</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="patient-banner" id="compare-report-meta"></div>
+
+      <div class="table-wrap">
+        <table id="compare-table">
+          <thead>
+            <tr>
+              <th>Biomarker (Normalized)</th>
+              <th>Previous Result</th>
+              <th>Current Result</th>
+              <th>Reference Range</th>
+              <th>Change</th>
+              <th>Status</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody id="compare-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TRENDS & BASELINES -->
+    <section id="view-trends" class="view-section" aria-labelledby="trends-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="trends-heading">Personal Baseline &amp; Trend Detection</h2>
+          <p>Select any biomarker to inspect its full longitudinal chart, laboratory reference band, personal baseline mean and monotonic shift alerts.</p>
+        </div>
+      </div>
+
+      <div class="trends-layout">
+        <div class="card" style="padding:14px;">
+          <div class="biomarker-list" id="trend-biomarker-list"></div>
+        </div>
+
+        <div class="card" id="trend-detail-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
+            <div>
+              <div class="biomarker-alias" id="trend-category"></div>
+              <h3 style="margin:2px 0 4px;font-size:1.35rem;" id="trend-title"></h3>
+              <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);" id="trend-summary"></p>
+            </div>
+            <div id="trend-badge-wrap"></div>
+          </div>
+
+          <div id="trend-alert-box" class="mb-4"></div>
+
+          <div class="chart-box" id="trend-chart-container"></div>
+
+          <div class="chart-legend" id="trend-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--chart-line);"></span>Measured Value</span>
+            <span class="legend-item"><span class="legend-band"></span>Lab Reference Range</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--chart-baseline);border-top:2px dashed var(--chart-baseline);height:0;"></span>Personal Baseline Mean</span>
+          </div>
+
+          <div class="stats-row" id="trend-stats"></div>
+
+          <div class="mt-6">
+            <h4 style="margin:0 0 10px;font-size:0.84rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-muted);">Source-Linked Measurements</h4>
+            <div class="table-wrap">
+              <table style="min-width:520px;">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Raw Label on Report</th>
+                    <th>Result</th>
+                    <th>Lab</th>
+                    <th>Source File</th>
+                  </tr>
+                </thead>
+                <tbody id="trend-history-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UNRESOLVED ABNORMALITIES -->
+    <section id="view-unresolved" class="view-section" aria-labelledby="unresolved-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="unresolved-heading">Unresolved Abnormality Detection</h2>
+          <p>Tracks every parameter flagged outside range across your report history so unfollowed items stay visible until a subsequent test confirms recovery or persistence.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="quick-add-ferritin-btn">Add Follow-Up Ferritin Result</button>
+      </div>
+
+      <div id="unresolved-list" style="display:flex;flex-direction:column;gap:16px;"></div>
+
+      <div class="section-head mt-8">
+        <div>
+          <h2 style="font-size:1.25rem;">Previously Flagged · Now Resolved</h2>
+          <p>Abnormal findings that were retested in a newer report and returned inside the laboratory’s reference range.</p>
+        </div>
+      </div>
+      <div id="resolved-list" class="grid-2"></div>
+    </section>
+
+    <!-- INTERVENTIONS -->
+    <section id="view-interventions" class="view-section" aria-labelledby="interventions-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="interventions-heading">Intervention &amp; Outcome Analysis</h2>
+          <p>Compare biomarker measurements before and after dietary modifications, supplements or lifestyle changes noted between uploaded reports.</p>
+        </div>
+        <div class="controls-bar" style="margin-bottom:0;">
+          <div class="field">
+            <label for="iv-before">Before Report</label>
+            <select id="iv-before"></select>
+          </div>
+          <div class="field">
+            <label for="iv-after">After Report</label>
+            <select id="iv-after"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout mb-6">
+        <strong>Observational Comparison Only:</strong> LabInsight displays what changed between dates alongside logged interventions. It does <em>not</em> assume causation or replace medical evaluation.
+      </div>
+
+      <div class="grid-2 mb-6">
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:1rem;">Interventions Logged in Selected Period</h3>
+          <div id="iv-notes-list"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:1rem;">Outcome Summary</h3>
+          <div class="stats-row" style="grid-template-columns:repeat(3,1fr);margin-top:0;" id="iv-summary-stats"></div>
+          <p class="mt-4" style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:0;">
+            Biomarkers that were not retested in the selected follow-up report remain listed below as <em>Not retested</em> so incomplete follow-up stays transparent.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 12px;font-size:1.05rem;">Before &amp; After Visual Comparison</h3>
+        <div id="iv-comparison-rows"></div>
+      </div>
+    </section>
+
+    <!-- UPLOAD / ADD REPORT -->
+    <section id="view-upload" class="view-section" aria-labelledby="upload-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="upload-heading">Upload Report &amp; Enter Results</h2>
+          <p>Attach a PDF or scanned image locally and enter test results. Try aliases like <code>Hgb</code>, <code>S. Ferritin</code> or <code>Cobalamin</code>, or mismatched units like <code>132 g/L</code> to test verification.</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="reset-demo-btn">Reset Demo Data</button>
+      </div>
+
+      <form id="add-report-form" class="card">
+        <div class="grid-2 mb-6">
+          <div>
+            <div class="dropzone" id="file-dropzone" tabindex="0" role="button" aria-label="Attach PDF or scanned lab report image">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary);margin-bottom:8px;">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <div style="font-weight:600;font-size:0.9rem;">Click or drop PDF / scanned image</div>
+              <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;" id="selected-file-label">Optional in demo · File stays local in your browser</div>
+              <input type="file" id="report-file-input" accept=".pdf,image/*" hidden />
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="field">
+              <label for="rpt-date">Collection Date *</label>
+              <input type="date" id="rpt-date" required />
+            </div>
+            <div class="field">
+              <label for="rpt-sample">Sample Type *</label>
+              <select id="rpt-sample">
+                <option value="Blood">Blood</option>
+                <option value="Urine">Urine</option>
+                <option value="Blood & Urine">Blood &amp; Urine</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column:1 / -1;">
+              <label for="rpt-lab">Laboratory Name *</label>
+              <input type="text" id="rpt-lab" placeholder="e.g., Metropolis Diagnostics, Dr Lal PathLabs" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="field mb-6">
+          <label for="rpt-intervention">Optional Intervention Note (diet, supplements, medications or treatments since previous test)</label>
+          <textarea id="rpt-intervention" placeholder="e.g., Started physician-prescribed iron supplement for 8 weeks and added daily citrus pairing."></textarea>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <h3 style="margin:0;font-size:1.02rem;">Measurements (Manual Entry with Alias &amp; Unit Verification)</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="load-sample-ferritin-btn">Prefill Follow-Up Ferritin</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="add-row-btn">+ Add Test Row</button>
+          </div>
+        </div>
+
+        <div id="entry-rows-container"></div>
+
+        <datalist id="biomarker-suggestions"></datalist>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+          <span style="font-size:0.82rem;color:var(--text-muted);">
+            Stored locally in browser <code>localStorage</code> to simulate LabInsight’s SQLite desktop store.
+          </span>
+          <button type="submit" class="btn btn-primary" id="save-report-btn">Save Report &amp; Re-Analyze History</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- RECOMMENDATIONS & CONSOLIDATED SUMMARY -->
+    <section id="view-recommendations" class="view-section" aria-labelledby="rec-heading">
+      <div class="print-only">
+        <h1 style="margin:0;font-size:18pt;color:#145b52;">LabInsight — Consolidated Laboratory Summary</h1>
+        <p style="margin:4px 0 0;font-size:9.5pt;color:#444;">
+          Demo Profile: Priya Nair · Generated for Doctor Consultation · Educational aid only (not a diagnosis or prescription).
+        </p>
+      </div>
+
+      <div class="section-head no-print">
+        <div>
+          <h2 id="rec-heading">Rule-Based Guidance &amp; Doctor Summary</h2>
+          <p>Plain-language explanations, dietary suggestions, precautions and consultation questions linked to reliable medical references.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" id="export-csv-btn">Export CSV</button>
+          <button class="btn btn-primary btn-sm" id="print-summary-btn">Print / Save PDF Summary</button>
+        </div>
+      </div>
+
+      <div class="callout callout-warn mb-6">
+        <strong>Important Notice:</strong> Every recommendation below is generated from transparent rule-based criteria and cited public health sources. It is intended solely to help prepare questions for a qualified healthcare professional — LabInsight does not diagnose medical conditions or recommend medication or supplement dosages.
+      </div>
+
+      <div id="recommendations-list" style="display:flex;flex-direction:column;gap:18px;"></div>
+
+      <div class="card mt-6">
+        <h3 style="margin:0 0 12px;font-size:1.05rem;">Linked Source Reports Archive</h3>
+        <div class="table-wrap">
+          <table style="min-width:600px;">
+            <thead>
+              <tr>
+                <th>Report ID</th>
+                <th>Collection Date</th>
+                <th>Laboratory</th>
+                <th>Sample Type</th>
+                <th>Tests Logged</th>
+                <th>Source File</th>
+              </tr>
+            </thead>
+            <tbody id="archive-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>LabInsight</strong> — Laboratory Report Analysis and Recommendation System · Local-first prototype with Python / CustomTkinter / SQLite / Pandas / NumPy / Matplotlib / ReportLab architecture.
+      </div>
+      <div>
+        Demo dataset is fictional. Educational reference only — always consult a licensed clinician.
+      </div>
+    </div>
+  </footer>
+
+  <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="parser.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
