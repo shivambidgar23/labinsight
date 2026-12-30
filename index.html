@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LabInsight — Laboratory Report Analysis & Recommendation System</title>
-  <meta name="description" content="LabInsight helps patients track blood, urine and lab reports over time with unresolved abnormality detection, personal baseline trends, intervention comparisons and reference-backed guidance." />
+  <title>LabInsight — Laboratory Report Analysis &amp; Recommendation System</title>
+  <meta name="description" content="LabInsight helps patients track blood, urine and lab reports over time with manual entry, automatic PDF/photo OCR extraction, unresolved abnormality detection, trend analysis and reference-backed guidance." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <header class="site-header">
@@ -29,12 +29,13 @@
 
       <nav class="header-nav" aria-label="Primary Navigation">
         <button class="nav-btn active" data-view="overview" id="nav-overview">Overview</button>
+        <button class="nav-btn" data-view="reports" id="nav-reports">My Reports <span id="nav-reports-count" class="badge badge-neutral" style="margin-left:4px;padding:1px 6px;">0</span></button>
+        <button class="nav-btn" data-view="upload" id="nav-upload">Add Report</button>
         <button class="nav-btn" data-view="compare" id="nav-compare">Compare</button>
         <button class="nav-btn" data-view="trends" id="nav-trends">Trends</button>
         <button class="nav-btn" data-view="unresolved" id="nav-unresolved">Unresolved <span id="nav-unresolved-count" class="badge badge-danger" style="margin-left:4px;padding:1px 6px;">0</span></button>
         <button class="nav-btn" data-view="interventions" id="nav-interventions">Interventions</button>
-        <button class="nav-btn" data-view="upload" id="nav-upload">Add Report</button>
-        <button class="nav-btn" data-view="recommendations" id="nav-recommendations">Guidance &amp; Summary</button>
+        <button class="nav-btn" data-view="recommendations" id="nav-recommendations">Guidance</button>
       </nav>
 
       <div class="header-actions">
@@ -57,23 +58,23 @@
           <div class="hero-eyebrow">Clinical Clarity Before Every Appointment</div>
           <h1 id="hero-heading">Understand how your lab reports change over time.</h1>
           <p>
-            LabInsight unifies blood, urine and diagnostic PDFs into one local, source-linked timeline.
-            Compare previous and current values side by side, catch unfollowed abnormal results, spot subtle trends inside reference ranges, and prepare clear questions for your doctor.
+            LabInsight unifies blood, urine and diagnostic reports into one private, local timeline in your browser.
+            Upload a PDF or photo for automatic extraction, or enter results manually to compare values, catch unfollowed abnormal findings, and track trends over time.
           </p>
           <div class="hero-actions">
-            <button class="btn btn-primary" data-view="compare" id="hero-explore-btn">Explore Interactive Demo</button>
-            <button class="btn btn-secondary" data-view="upload" id="hero-upload-btn">Enter a New Report</button>
-            <button class="btn btn-ghost" data-view="recommendations" id="hero-summary-btn">View Doctor Summary →</button>
+            <button class="btn btn-primary" data-view="upload" id="hero-upload-btn">+ Add Report Manually / Scan</button>
+            <button class="btn btn-secondary" data-view="reports" id="hero-reports-btn">View My Reports</button>
+            <button class="btn btn-ghost" data-view="recommendations" id="hero-summary-btn">Guidance &amp; Summary →</button>
           </div>
         </div>
 
-        <aside class="hero-snapshot" aria-label="Sample Pre-Visit Snapshot">
+        <aside class="hero-snapshot" aria-label="Your Report Summary Snapshot">
           <div class="snapshot-header">
             <div>
-              <div class="snapshot-title">Pre-Appointment Snapshot</div>
-              <div class="snapshot-meta">Demo Profile: Priya Nair · 4 linked reports (Jan–Oct 2026)</div>
+              <div class="snapshot-title">Your Saved Reports</div>
+              <div class="snapshot-meta" id="overview-snapshot-meta">No reports saved yet · Stored locally in your browser</div>
             </div>
-            <span class="badge badge-neutral">Local Demo</span>
+            <span class="badge badge-neutral" id="overview-snapshot-badge">Local Only</span>
           </div>
           <div class="snapshot-list" id="overview-snapshot-list"></div>
         </aside>
@@ -96,9 +97,6 @@
             Earlier out-of-range findings never quietly disappear just because a newer panel omitted that test.
             LabInsight tracks whether each abnormality was retested and returned to range, stayed abnormal, or still lacks follow-up.
           </p>
-          <div class="innovation-example">
-            <strong>Live example:</strong> Ferritin was <strong>11.4 ng/mL</strong> (Low) in Jan 2026. Later reports omitted ferritin — so it stays flagged as <em>“No later ferritin result found.”</em>
-          </div>
           <button class="btn btn-secondary btn-sm mt-2" data-view="unresolved" id="open-unresolved-btn">Open Unresolved Tracker</button>
         </article>
 
@@ -109,9 +107,6 @@
             Single “Normal” lab flags can miss gradual shifts. By evaluating longitudinal sequences against your usual baseline,
             LabInsight surfaces consistent increases or decreases even when values remain inside standard ranges.
           </p>
-          <div class="innovation-example">
-            <strong>Live example:</strong> Vitamin B12 fell across 4 consecutive tests (<strong>238 → 226 → 213 → 204 pg/mL</strong>) while staying inside 200–900 pg/mL.
-          </div>
           <button class="btn btn-secondary btn-sm mt-2" data-view="trends" id="open-trends-btn">Inspect Trend Graphs</button>
         </article>
 
@@ -122,9 +117,6 @@
             Optionally record dietary adjustments, supplements or treatments mentioned between reports.
             View before-and-after deltas visually without daily tracking or assuming one intervention caused the change.
           </p>
-          <div class="innovation-example">
-            <strong>Live example:</strong> Compare pre/post biomarkers alongside physician-guided Vitamin D3, iron-rich meals and walking logged between Jan and Oct 2026.
-          </div>
           <button class="btn btn-secondary btn-sm mt-2" data-view="interventions" id="open-interventions-btn">Compare Interventions</button>
         </article>
       </div>
@@ -143,12 +135,143 @@
       </div>
     </section>
 
+    <!-- MY REPORTS (NEW — shows every saved report immediately after saving!) -->
+    <section id="view-reports" class="view-section" aria-labelledby="reports-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="reports-heading">My Saved Reports</h2>
+          <p>All reports you added manually or extracted from PDF/photo uploads, stored locally in your browser. Click any report to review measurements.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" id="btn-clear-all-reports" style="display:none;">Clear All Reports</button>
+          <button class="btn btn-primary btn-sm" data-view="upload" id="btn-reports-add">+ Add New Report</button>
+        </div>
+      </div>
+
+      <div id="saved-reports-container" style="display:flex;flex-direction:column;gap:16px;"></div>
+    </section>
+
+    <!-- ADD REPORT (MANUAL ENTRY + PDF/PHOTO AUTO-EXTRACT) -->
+    <section id="view-upload" class="view-section" aria-labelledby="upload-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="upload-heading">Add Laboratory Report</h2>
+          <p>Enter test results manually below, or upload a PDF/photo to auto-fill values for review. Every saved report appears immediately in <strong>My Reports</strong>.</p>
+        </div>
+      </div>
+
+      <form id="add-report-form" class="card">
+        <div class="grid-2 mb-6">
+          <!-- Report Metadata (for both Manual & Upload) -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start;">
+            <div class="field">
+              <label for="rpt-date">Collection Date *</label>
+              <input type="date" id="rpt-date" required />
+            </div>
+            <div class="field">
+              <label for="rpt-sample">Sample Type *</label>
+              <select id="rpt-sample">
+                <option value="Blood">Blood</option>
+                <option value="Urine">Urine</option>
+                <option value="Blood & Urine">Blood &amp; Urine</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column:1 / -1;">
+              <label for="rpt-lab">Laboratory / Hospital Name *</label>
+              <input type="text" id="rpt-lab" placeholder="e.g., Apollo Diagnostics, Dr Lal PathLabs, City Lab" required />
+            </div>
+            <div class="field" style="grid-column:1 / -1;">
+              <label for="rpt-patient">Patient Label (Optional)</label>
+              <input type="text" id="rpt-patient" placeholder="e.g., Self, Parent, or leave blank" />
+            </div>
+          </div>
+
+          <!-- Optional PDF / Photo Auto-Extract -->
+          <div>
+            <div class="dropzone" id="file-dropzone" tabindex="0" role="button" aria-label="Upload PDF or photo of lab report to extract readings automatically">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary);margin-bottom:8px;">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <div style="font-weight:600;font-size:0.9rem;">Optional: Upload PDF or photo to auto-fill</div>
+              <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;" id="selected-file-label">Supports digital PDFs (pdf.js), scanned PDFs &amp; JPG/PNG photos (Tesseract OCR) · Processed locally</div>
+              <input type="file" id="report-file-input" accept=".pdf,image/*" hidden />
+            </div>
+
+            <div class="scan-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-paste">Paste Report Text</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-demo-scan">Test Sample Photo Scan</button>
+            </div>
+
+            <div id="scan-status-box" class="scan-status-box" style="display:none;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.82rem;">
+                <strong id="scan-status-text">Reading document…</strong>
+                <span id="scan-status-pct" class="mono" style="color:var(--text-muted);">0%</span>
+              </div>
+              <div class="scan-progress-track">
+                <div class="scan-progress-fill" id="scan-progress-fill"></div>
+              </div>
+              <div id="scan-result-area"></div>
+            </div>
+
+            <div id="paste-panel" class="paste-panel" style="display:none;">
+              <label for="paste-raw-text" style="display:block;font-size:0.78rem;font-weight:600;margin-bottom:6px;">Paste text copied from a PDF, Google Lens or Apple Live Text</label>
+              <textarea id="paste-raw-text" rows="5" style="width:100%;" placeholder="e.g.&#10;Dr Lal PathLabs&#10;Collection Date: 30/12/2026&#10;Haemoglobin (Hb)  12.6  g/dL  12.0 - 15.5&#10;Ferritin  28.4  ng/mL  15.0 - 150.0"></textarea>
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-parse-pasted">Extract Readings</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-fill-sample-text">Load Sample Text</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field mb-6">
+          <label for="rpt-intervention">Optional Intervention Note (diet, supplements, medications or treatments since previous test)</label>
+          <textarea id="rpt-intervention" placeholder="e.g., Started prescribed Vitamin D3, changed diet, or leave blank."></textarea>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+          <h3 style="margin:0;font-size:1.05rem;">Test Measurements (Manual Entry / Review Auto-Read Values)</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="add-row-btn">+ Add Blank Row</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-rows">Clear Rows</button>
+          </div>
+        </div>
+
+        <div class="quick-add-bar mb-4" aria-label="Quick add common laboratory tests">
+          <span class="quick-add-label">Quick add:</span>
+          <button type="button" class="quick-chip" data-quick-test="Haemoglobin">+ Haemoglobin</button>
+          <button type="button" class="quick-chip" data-quick-test="Ferritin">+ Ferritin</button>
+          <button type="button" class="quick-chip" data-quick-test="Vitamin B12">+ Vitamin B12</button>
+          <button type="button" class="quick-chip" data-quick-test="Vitamin D (25-OH)">+ Vitamin D</button>
+          <button type="button" class="quick-chip" data-quick-test="TSH">+ TSH</button>
+          <button type="button" class="quick-chip" data-quick-test="Fasting Blood Glucose">+ Fasting Glucose</button>
+          <button type="button" class="quick-chip" data-quick-test="LDL Cholesterol">+ LDL</button>
+          <button type="button" class="quick-chip" data-quick-test="HbA1c">+ HbA1c</button>
+          <button type="button" class="quick-chip" data-quick-test="Urine Routine">+ Urine Routine</button>
+        </div>
+
+        <div id="entry-rows-container"></div>
+
+        <datalist id="biomarker-suggestions"></datalist>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+          <span style="font-size:0.82rem;color:var(--text-muted);">
+            Stored privately in this browser’s <code>localStorage</code>. Nothing is uploaded to any server.
+          </span>
+          <button type="submit" class="btn btn-primary" id="save-report-btn">Save Report &amp; View Results</button>
+        </div>
+      </form>
+    </section>
+
     <!-- COMPARE REPORTS -->
     <section id="view-compare" class="view-section" aria-labelledby="compare-heading">
       <div class="section-head">
         <div>
           <h2 id="compare-heading">Side-by-Side Report Comparison</h2>
-          <p>Compare any two uploaded reports directly. Every biomarker is normalized across aliases, checked for unit compatibility and linked to its original PDF.</p>
+          <p>Compare any two saved reports directly. Biomarkers are normalized across aliases and checked for unit compatibility.</p>
         </div>
         <div class="controls-bar" style="margin-bottom:0;">
           <div class="field">
@@ -200,7 +323,9 @@
         </div>
       </div>
 
-      <div class="trends-layout">
+      <div id="trends-empty-state" style="display:none;"></div>
+
+      <div class="trends-layout" id="trends-content-grid">
         <div class="card" style="padding:14px;">
           <div class="biomarker-list" id="trend-biomarker-list"></div>
         </div>
@@ -253,9 +378,9 @@
       <div class="section-head">
         <div>
           <h2 id="unresolved-heading">Unresolved Abnormality Detection</h2>
-          <p>Tracks every parameter flagged outside range across your report history so unfollowed items stay visible until a subsequent test confirms recovery or persistence.</p>
+          <p>Tracks every parameter flagged outside range across your saved report history so unfollowed items stay visible until retested.</p>
         </div>
-        <button class="btn btn-primary btn-sm" id="quick-add-ferritin-btn">Add Follow-Up Ferritin Result</button>
+        <button class="btn btn-primary btn-sm" data-view="upload" id="unresolved-add-btn">+ Add Report</button>
       </div>
 
       <div id="unresolved-list" style="display:flex;flex-direction:column;gap:16px;"></div>
@@ -274,7 +399,7 @@
       <div class="section-head">
         <div>
           <h2 id="interventions-heading">Intervention &amp; Outcome Analysis</h2>
-          <p>Compare biomarker measurements before and after dietary modifications, supplements or lifestyle changes noted between uploaded reports.</p>
+          <p>Compare biomarker measurements before and after dietary modifications, supplements or treatments noted between saved reports.</p>
         </div>
         <div class="controls-bar" style="margin-bottom:0;">
           <div class="field">
@@ -312,84 +437,12 @@
       </div>
     </section>
 
-    <!-- UPLOAD / ADD REPORT -->
-    <section id="view-upload" class="view-section" aria-labelledby="upload-heading">
-      <div class="section-head">
-        <div>
-          <h2 id="upload-heading">Upload Report &amp; Enter Results</h2>
-          <p>Attach a PDF or scanned image locally and enter test results. Try aliases like <code>Hgb</code>, <code>S. Ferritin</code> or <code>Cobalamin</code>, or mismatched units like <code>132 g/L</code> to test verification.</p>
-        </div>
-        <button class="btn btn-secondary btn-sm" id="reset-demo-btn">Reset Demo Data</button>
-      </div>
-
-      <form id="add-report-form" class="card">
-        <div class="grid-2 mb-6">
-          <div>
-            <div class="dropzone" id="file-dropzone" tabindex="0" role="button" aria-label="Attach PDF or scanned lab report image">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary);margin-bottom:8px;">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="17 8 12 3 7 8"></polyline>
-                <line x1="12" y1="3" x2="12" y2="15"></line>
-              </svg>
-              <div style="font-weight:600;font-size:0.9rem;">Click or drop PDF / scanned image</div>
-              <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;" id="selected-file-label">Optional in demo · File stays local in your browser</div>
-              <input type="file" id="report-file-input" accept=".pdf,image/*" hidden />
-            </div>
-          </div>
-
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-            <div class="field">
-              <label for="rpt-date">Collection Date *</label>
-              <input type="date" id="rpt-date" required />
-            </div>
-            <div class="field">
-              <label for="rpt-sample">Sample Type *</label>
-              <select id="rpt-sample">
-                <option value="Blood">Blood</option>
-                <option value="Urine">Urine</option>
-                <option value="Blood & Urine">Blood &amp; Urine</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-            <div class="field" style="grid-column:1 / -1;">
-              <label for="rpt-lab">Laboratory Name *</label>
-              <input type="text" id="rpt-lab" placeholder="e.g., Metropolis Diagnostics, Dr Lal PathLabs" required />
-            </div>
-          </div>
-        </div>
-
-        <div class="field mb-6">
-          <label for="rpt-intervention">Optional Intervention Note (diet, supplements, medications or treatments since previous test)</label>
-          <textarea id="rpt-intervention" placeholder="e.g., Started physician-prescribed iron supplement for 8 weeks and added daily citrus pairing."></textarea>
-        </div>
-
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
-          <h3 style="margin:0;font-size:1.02rem;">Measurements (Manual Entry with Alias &amp; Unit Verification)</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm" id="load-sample-ferritin-btn">Prefill Follow-Up Ferritin</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="add-row-btn">+ Add Test Row</button>
-          </div>
-        </div>
-
-        <div id="entry-rows-container"></div>
-
-        <datalist id="biomarker-suggestions"></datalist>
-
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
-          <span style="font-size:0.82rem;color:var(--text-muted);">
-            Stored locally in browser <code>localStorage</code> to simulate LabInsight’s SQLite desktop store.
-          </span>
-          <button type="submit" class="btn btn-primary" id="save-report-btn">Save Report &amp; Re-Analyze History</button>
-        </div>
-      </form>
-    </section>
-
     <!-- RECOMMENDATIONS & CONSOLIDATED SUMMARY -->
     <section id="view-recommendations" class="view-section" aria-labelledby="rec-heading">
       <div class="print-only">
         <h1 style="margin:0;font-size:18pt;color:#145b52;">LabInsight — Consolidated Laboratory Summary</h1>
         <p style="margin:4px 0 0;font-size:9.5pt;color:#444;">
-          Demo Profile: Priya Nair · Generated for Doctor Consultation · Educational aid only (not a diagnosis or prescription).
+          Generated for Doctor Consultation · Educational aid only (not a diagnosis or prescription).
         </p>
       </div>
 
@@ -434,10 +487,10 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div>
-        <strong>LabInsight</strong> — Laboratory Report Analysis and Recommendation System · Local-first prototype with Python / CustomTkinter / SQLite / Pandas / NumPy / Matplotlib / ReportLab architecture.
+        <strong>LabInsight</strong> — Laboratory Report Analysis and Recommendation System · Local-first browser application with Python / CustomTkinter / SQLite / Pandas / NumPy / Matplotlib / ReportLab architecture.
       </div>
       <div>
-        Demo dataset is fictional. Educational reference only — always consult a licensed clinician.
+        Educational reference only — always consult a licensed clinician.
       </div>
     </div>
   </footer>
@@ -445,9 +498,9 @@
   <div class="chart-tooltip" id="chart-tooltip" role="tooltip"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=2"></script>
-  <script src="parser.js?v=2"></script>
-  <script src="charts.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="data.js?v=3"></script>
+  <script src="parser.js?v=3"></script>
+  <script src="charts.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

@@ -768,7 +768,7 @@ window.LABINSIGHT_PARSER = (function () {
 
     ctx.fillStyle = '#1d2935';
     ctx.font = '17px Arial, sans-serif';
-    ctx.fillText('Patient: Priya Nair', 44, 126);
+    ctx.fillText('Patient: Sample Patient', 44, 126);
     ctx.fillText('Collection Date: 20 Dec 2026', 600, 126);
     ctx.fillText('Sample Type: Blood & Urine', 44, 154);
 
