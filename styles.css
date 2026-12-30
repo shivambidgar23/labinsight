@@ -1047,6 +1047,30 @@ textarea {
   margin-top: 2px;
 }
 
+.extracted-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.extracted-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  font-size: 0.76rem;
+  color: var(--text);
+}
+
+.extracted-chip strong {
+  font-family: var(--font-mono);
+  color: var(--primary);
+}
+
 .entry-row {
   display: grid;
   grid-template-columns: 1.35fr 0.85fr 0.75fr 1fr auto;

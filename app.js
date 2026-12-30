@@ -481,6 +481,48 @@
       `);
     }
 
+    // Also include custom extracted biomarkers (e.g., WBC, Platelets, Creatinine, HbA1c)
+    const customNames = new Map();
+    [...prevRpt.results, ...currRpt.results].forEach((r) => {
+      if (r.isCustom || !DATA.BIOMARKERS[r.biomarkerId]) {
+        const key = (r.rawName || r.biomarkerId || '').toLowerCase();
+        if (key && !customNames.has(key)) customNames.set(key, r.rawName || r.biomarkerId);
+      }
+    });
+    for (const [key, displayName] of customNames.entries()) {
+      if (filter === 'attention') continue;
+      const pRes = prevRpt.results.find((r) => (r.isCustom || !DATA.BIOMARKERS[r.biomarkerId]) && (r.rawName || r.biomarkerId || '').toLowerCase() === key);
+      const cRes = currRpt.results.find((r) => (r.isCustom || !DATA.BIOMARKERS[r.biomarkerId]) && (r.rawName || r.biomarkerId || '').toLowerCase() === key);
+      const sample = (cRes || pRes).sampleType || 'Blood';
+      if (filter === 'blood' && sample === 'Urine') continue;
+      if (filter === 'urine' && sample !== 'Urine') continue;
+
+      let changeHtml = '<span class="delta-flat">—</span>';
+      if (pRes && cRes && !isNaN(Number(pRes.value)) && !isNaN(Number(cRes.value))) {
+        const diff = Number(cRes.value) - Number(pRes.value);
+        const sign = diff > 0 ? '+' : '';
+        changeHtml = `<span class="mono delta-flat">${sign}${Math.abs(diff) < 10 ? diff.toFixed(1) : Math.round(diff)} ${esc(cRes.unit || '')}</span>`;
+      } else if (!pRes && cRes) {
+        changeHtml = `<span style="font-size:0.78rem;color:var(--text-muted);">New entry</span>`;
+      }
+      rows.push(`
+        <tr>
+          <td>
+            <div class="biomarker-cell">
+              <span class="biomarker-name">${esc(displayName)}</span>
+              <span class="biomarker-alias">Extracted · Additional parameter</span>
+            </div>
+          </td>
+          <td class="mono">${pRes ? `${esc(pRes.value)} ${esc(pRes.unit || '')}` : '<span style="color:var(--text-muted);">Not tested</span>'}</td>
+          <td class="mono"><strong>${cRes ? `${esc(cRes.value)} ${esc(cRes.unit || '')}` : '<span style="color:var(--text-muted);">Not tested</span>'}</strong></td>
+          <td class="mono" style="font-size:0.82rem;color:var(--text-secondary);">${esc((cRes || pRes).refText || '—')}</td>
+          <td>${changeHtml}</td>
+          <td><span class="badge badge-neutral">Recorded</span></td>
+          <td style="font-size:0.76rem;color:var(--text-muted);">Custom</td>
+        </tr>
+      `);
+    }
+
     document.getElementById('compare-tbody').innerHTML =
       rows.length > 0
         ? rows.join('')
@@ -919,6 +961,7 @@
           value: r.value,
           unit: r.unit,
           ref: r.ref,
+          sampleType: r.sampleType,
           sourceLine: r.sourceLine,
           confidence: r.confidence
         });
@@ -952,20 +995,29 @@
       parsed.sampleType ? `<strong>Sample:</strong> ${esc(parsed.sampleType)}` : ''
     ].filter(Boolean).join(' · ');
 
+    const chipsHtml = count > 0
+      ? `<div class="extracted-chips">${parsed.readings.map((r) =>
+          `<span class="extracted-chip">${esc(r.name)}: <strong>${esc(r.value)}${r.unit ? ' ' + esc(r.unit) : ''}</strong></span>`
+        ).join('')}</div>`
+      : '';
+
+    const rawOpenAttr = count === 0 ? 'open' : '';
+
     const resArea = document.getElementById('scan-result-area');
     resArea.innerHTML = `
       <div class="scan-preview-row">
         ${thumbHtml}
         <div style="flex:1;min-width:190px;font-size:0.8rem;color:var(--text-secondary);">
           ${summaryMeta ? `<div style="margin-bottom:4px;">${summaryMeta}</div>` : ''}
+          ${chipsHtml}
           <div>
             ${count > 0
               ? 'Values have been auto-filled below. <strong>Please review against your original report</strong> before saving (especially OCR decimals).'
-              : 'You can inspect the raw extracted text below or enter measurements manually.'}
+              : 'No biomarker rows matched automatically. Check the raw text extracted below — you can copy values from it or paste cleaner text from Google Lens / Apple Live Text.'}
           </div>
-          <details class="raw-ocr-drawer">
-            <summary>Inspect raw extracted text</summary>
-            <pre class="raw-ocr-pre">${esc(parsed.rawText || '(No readable text found)')}</pre>
+          <details class="raw-ocr-drawer" ${rawOpenAttr}>
+            <summary>Inspect raw extracted text (${(parsed.rawText || '').trim().length} chars)</summary>
+            <pre class="raw-ocr-pre">${esc(parsed.rawText || '(No readable text detected in this image. Try a clearer, brighter photo cropped closely to the test table.)')}</pre>
           </details>
         </div>
       </div>
@@ -973,8 +1025,12 @@
 
     if (count > 0) {
       toast(`Auto-filled ${count} reading${count === 1 ? '' : 's'} — please review before saving.`);
+      setTimeout(() => {
+        const rowsBox = document.getElementById('entry-rows-container');
+        if (rowsBox) rowsBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 150);
     } else {
-      toast('Text read, but no known biomarker rows were matched automatically.');
+      toast('Text read, but no biomarker rows matched — inspect raw text.');
     }
   }
 
@@ -991,11 +1047,16 @@
     document.getElementById('selected-file-label').innerHTML =
       `Attached locally: <strong>${esc(file.name)}</strong> (${esc(attachedFileMeta.size)}) — scanning automatically…`;
 
-    const isImg = file.type.startsWith('image/') || /\.(png|jpe?g|webp|bmp|gif)$/i.test(file.name);
+    const isImg = file.type.startsWith('image/') || /\.(png|jpe?g|webp|bmp|gif|heic|heif)$/i.test(file.name);
     if (isImg) lastPreviewUrl = URL.createObjectURL(file);
 
-    document.getElementById('scan-result-area').innerHTML = '';
+    document.getElementById('scan-result-area').innerHTML = isImg
+      ? `<div class="scan-preview-row"><img src="${esc(lastPreviewUrl)}" alt="Uploaded lab report preview" class="scan-thumb" /><div style="flex:1;font-size:0.8rem;color:var(--text-muted);">Scanning image locally in your browser. First run loads the OCR model (~10–20 seconds).</div></div>`
+      : '';
     updateScanProgress('Starting automatic extraction…', 6);
+
+    const fileInput = document.getElementById('report-file-input');
+    if (fileInput) fileInput.value = '';
 
     if (!PARSER) return;
 
@@ -1009,10 +1070,16 @@
       document.getElementById('selected-file-label').innerHTML =
         `Attached locally: <strong>${esc(file.name)}</strong> (${esc(attachedFileMeta.size)})`;
       updateScanProgress('Automatic scan could not complete', 100);
+      const thumbHtml = lastPreviewUrl
+        ? `<img src="${esc(lastPreviewUrl)}" alt="Uploaded lab report preview" class="scan-thumb" />`
+        : '';
       document.getElementById('scan-result-area').innerHTML = `
-        <div class="callout callout-warn" style="margin-top:10px;font-size:0.8rem;">
-          ${esc(err.message || 'Could not extract readings from this file.')}
-          <div style="margin-top:6px;">Tip: If you are offline or reading a blurry photo, click <strong>Paste Report Text Instead</strong> to paste text from Google Lens / Apple Live Text.</div>
+        <div class="scan-preview-row">
+          ${thumbHtml}
+          <div class="callout callout-warn" style="flex:1;min-width:190px;font-size:0.8rem;">
+            ${esc(err.message || 'Could not extract readings from this file.')}
+            <div style="margin-top:6px;">Tip: If you are offline or using an unsupported photo format (like HEIC), convert to JPG/PNG or click <strong>Paste Report Text Instead</strong>.</div>
+          </div>
         </div>
       `;
       toast('Could not auto-read file — check message below the upload box.');
@@ -1069,8 +1136,16 @@
 
       const match = DATA.resolveBiomarker(rawName);
       if (!match) {
-        fbEl.innerHTML = `<span class="badge badge-neutral">Custom biomarker (not in alias dictionary)</span>${sourceNote}`;
-        return { valid: rawVal !== '', custom: true };
+        fbEl.innerHTML = `<span class="badge badge-neutral">Additional parameter (saved as custom)</span>${sourceNote}`;
+        return {
+          valid: rawVal !== '',
+          custom: true,
+          rawName,
+          value: isNaN(Number(rawVal)) ? rawVal : Number(rawVal),
+          unit: rawUnit,
+          refText: refEl.value.trim(),
+          sampleType: prefill.sampleType || 'Blood'
+        };
       }
 
       const bm = match.biomarker;
@@ -1161,11 +1236,21 @@
           refHigh: check.bm.refHigh,
           refText: check.bm.refText
         });
+      } else if (check.valid && check.custom) {
+        results.push({
+          biomarkerId: `custom_${check.rawName.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`,
+          rawName: check.rawName,
+          value: check.value,
+          unit: check.unit,
+          refText: check.refText || '—',
+          sampleType: check.sampleType || sampleType,
+          isCustom: true
+        });
       }
     }
 
     if (!results.length) {
-      toast('Add at least one recognized biomarker measurement to save.');
+      toast('Add at least one biomarker measurement to save.');
       return;
     }
 
